@@ -26426,6 +26426,15 @@ namespace WcfWCService
                     return false;
                 }
 
+                // If the block above has an FL Name but no FL No
+                if (flRow.sFlNo == "")
+                {
+                    tracker.Report("Failure: the Functional Location on row " + flRow.iRowNo +
+                        " has a name but no number, so this row was not linked.\n",
+                        SpreadsheetTracker.PRIORITY_FAILURE, row.iRowNo, dicColNumbers["fl_no"]);
+                    return false;
+                }
+
                 // If the parent was invalid, fail
                 if (!flRow.bFlValidated)
                 {
@@ -26825,7 +26834,7 @@ namespace WcfWCService
                         };
 
                         // A stated FL becomes the parent for this row and every row below, until the next FL is stated
-                        if (row.bStatesFl) { currentFlRow = row; }
+                        if (row.bStatesFl || row.sFlName != "") { currentFlRow = row; }
 
                         row.flRow = currentFlRow;
                         row.sParentFlNo = currentFlRow == null ? "" : currentFlRow.sFlNo;
@@ -26915,7 +26924,7 @@ namespace WcfWCService
                             else
                             {
                                 // Parent validation - a carried-down FL must exist above and have passed its own validation
-                                if (!rowVals.bStatesFl)
+                                if (!rowVals.bStatesFl && rowVals.sFlName == "")
                                 {
                                     IsValidParentFl(rowVals, issueTracker, dicColNums);
                                 }
